@@ -1,0 +1,117 @@
+[
+  {
+    "action": "register-truck",
+    "data": {
+      "truck_id": "T-COLD-01",
+      "route_id": "ROUTE-NORTH-LOOP",
+      "segments": [
+        {"id": "A", "capacity": 6},
+        {"id": "B", "capacity": 6},
+        {"id": "C", "capacity": 4}
+      ]
+    },
+    "expect": {
+      "truck_id": "T-COLD-01",
+      "segment_count": 3
+    }
+  },
+  {
+    "action": "register-cargo",
+    "data": {
+      "cargo": [
+        {"cargo_id": "D01", "zone": "chilled", "pallets": 2, "origin": 0, "destination": 3, "commodity": "butter"},
+        {"cargo_id": "D02", "zone": "chilled", "pallets": 1, "origin": 0, "destination": 1, "commodity": "cheese"},
+        {"cargo_id": "D03", "zone": "chilled", "pallets": 2, "origin": 1, "destination": 3, "commodity": "yogurt"},
+        {"cargo_id": "D04", "zone": "chilled", "pallets": 1, "origin": 2, "destination": 3, "commodity": "milk"},
+        {"cargo_id": "D05", "zone": "chilled", "pallets": 3, "origin": 0, "destination": 2, "commodity": "cream"}
+      ]
+    },
+    "expect": {
+      "registered": 5,
+      "total": 5
+    }
+  },
+  {
+    "action": "search-cargo",
+    "data": {
+      "zone": "chilled"
+    },
+    "expect": {
+      "total": 5,
+      "ranking": ["D01", "D02", "D03", "D04", "D05"]
+    }
+  },
+  {
+    "action": "search-cargo",
+    "data": {
+      "zone": "frozen"
+    },
+    "expect": {
+      "total": 0,
+      "ranking": []
+    }
+  },
+  {
+    "action": "recommend-stowage",
+    "data": {
+      "truck_id": "T-COLD-01",
+      "cargo": [
+        {"cargo_id": "D01", "zone": "chilled", "pallets": 2, "origin": 0, "destination": 3},
+        {"cargo_id": "D02", "zone": "chilled", "pallets": 1, "origin": 0, "destination": 1},
+        {"cargo_id": "D03", "zone": "chilled", "pallets": 2, "origin": 1, "destination": 3},
+        {"cargo_id": "D04", "zone": "chilled", "pallets": 1, "origin": 2, "destination": 3},
+        {"cargo_id": "D05", "zone": "chilled", "pallets": 3, "origin": 0, "destination": 2}
+      ]
+    },
+    "expect": {
+      "count": 4,
+      "selected": ["D01", "D02", "D04", "D05"]
+    }
+  },
+  {
+    "action": "record-capacity-reduction",
+    "data": {
+      "truck_id": "T-COLD-01",
+      "segment": "A",
+      "reduce": 2,
+      "reason": "cold compartment recalibrated"
+    },
+    "expect": {
+      "capacity": 4,
+      "invalidated_count": 1
+    }
+  },
+  {
+    "action": "truck-status",
+    "data": {
+      "truck_id": "T-COLD-01"
+    },
+    "expect": {
+      "active_certificates": 0,
+      "loaded_cargo_ids": []
+    }
+  },
+  {
+    "action": "stowage-ledger",
+    "data": {
+      "truck_id": "T-COLD-01"
+    }
+  },
+  {
+    "action": "loading-certificate-history",
+    "data": {
+      "truck_id": "T-COLD-01"
+    },
+    "expect": {
+      "total": 1
+    }
+  },
+  {
+    "action": "register-truck",
+    "data": {
+      "truck_id": "T-COLD-01",
+      "segments": [1, 2]
+    },
+    "error": 409
+  }
+]

@@ -33,3 +33,76 @@ Content-Type: application/json
     ]
   }
 }
+
+### 同车分段配载：登记车辆路段
+
+POST {{base}}/v1/actions/register-truck
+Content-Type: application/json
+
+{
+  "truck_id": "T-COLD-01",
+  "segments": [
+    {"id": "A", "capacity": 6},
+    {"id": "B", "capacity": 6},
+    {"id": "C", "capacity": 4}
+  ]
+}
+
+### 按原温区搜货（名次即后续取舍顺序）
+
+POST {{base}}/v1/actions/search-cargo
+Content-Type: application/json
+
+{
+  "zone": "chilled"
+}
+
+### 推荐最多可一起装下的货单（也可直接内联 cargo）
+
+POST {{base}}/v1/actions/recommend-stowage
+Content-Type: application/json
+
+{
+  "truck_id": "T-COLD-01",
+  "search_id": "SRCH-……（用上一步返回的 search_id）"
+}
+
+### 晚到减容：只改 A 段，失效覆盖 A 段的旧推荐
+
+POST {{base}}/v1/actions/record-capacity-reduction
+Content-Type: application/json
+
+{
+  "truck_id": "T-COLD-01",
+  "segment": "A",
+  "reduce": 2,
+  "reason": "cold compartment recalibrated"
+}
+
+### 旧证装车（推荐已失效，预期 409 recommendation_invalid）
+
+POST {{base}}/v1/actions/confirm-loading
+Content-Type: application/json
+Idempotency-Key: visa-0001
+
+{
+  "certificate": "（推荐返回的 certificate）"
+}
+
+### 凭旧证重新成组推荐，再用新证装车；重试同一 Idempotency-Key 不重复占位
+
+POST {{base}}/v1/actions/regroup-stowage
+Content-Type: application/json
+
+{
+  "certificate": "（旧 certificate）"
+}
+
+### 回读原证：查看当时推荐的配载依据（名次、容量、逐段装载、算法）
+
+POST {{base}}/v1/actions/loading-certificate
+Content-Type: application/json
+
+{
+  "certificate": "（certificate）"
+}

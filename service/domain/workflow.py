@@ -1,5 +1,5 @@
 """Register cold chain facet cutover business actions."""
-from . import facets, tenders, carrier_capacity, tender_search, release_proofs
+from . import facets, tenders, carrier_capacity, tender_search, release_proofs, stowage
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     tenders.configure(db)
     carrier_capacity.configure(db)
     release_proofs.configure(db)
+    stowage.configure(db)
     tenders.configure_facets(db)
 
 
@@ -33,5 +34,8 @@ ACTIONS = {
     "release-proof-history": release_proofs.history,
     "audit-corridor": carrier_capacity.corridor_audit,
     "facet-counts": tender_search.facet_counts,
+    # Segmented same-truck stowage recommendation, reductions and certificates.
+    **stowage.ACTIONS,
 }
-REPLAY_ACTIONS = ('stage-facets', 'activate-facets', 'index-tender', 'declare-carrier')
+REPLAY_ACTIONS = ('stage-facets', 'activate-facets', 'index-tender', 'declare-carrier',
+                  *stowage.REPLAY_NAMES)
